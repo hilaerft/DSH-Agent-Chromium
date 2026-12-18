@@ -1,0 +1,6 @@
+# The bundled browser is 250 MB of binaries and is shipped as a Release asset
+# (dsh-agent-chromium-<version>.tgz) or as a sidecar under
+# %LOCALAPPDATA%\dsh-chromium\chromium\ — never through git.
+chromium/
+*.tgz
+node_modules/

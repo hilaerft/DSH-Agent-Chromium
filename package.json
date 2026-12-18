@@ -1,0 +1,39 @@
+{
+  "name": "dsh-agent-chromium",
+  "version": "0.6.0",
+  "private": true,
+  "description": "Direct-CDP browser automation tools for DSH (dsh_chromium_*). Drives a Chromium-family binary such as Supermium over the DevTools protocol with no vendored runtime and no npm dependencies. Covers navigation, snapshotting with stable element refs, real input events, multi-tab routing, script evaluation, console/network capture, screenshots, genuine download and upload lanes, and cookie control.",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "chromium/"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node test/selftest.mjs && node test/lifecycle.mjs && node test/plugintest.mjs",
+    "test:capabilities": "node test/selftest.mjs",
+    "test:lifecycle": "node test/lifecycle.mjs",
+    "test:plugin": "node test/plugintest.mjs",
+    "smoke": "node test/smoke.mjs"
+  },
+  "dependencies": {},
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}

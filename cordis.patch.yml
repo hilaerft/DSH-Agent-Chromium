@@ -1,0 +1,9 @@
+# dsh-agent-chromium — direct-CDP browser automation (dsh_chromium_*).
+#
+# The row carries an empty config on purpose: every field has a working default
+# in the code, and the default browser is the one this machine actually has
+# (Supermium). Add fields here only to override a default.
+- insert:
+    - id: dsh-agent-chromium
+      name: dsh-agent-chromium
+      config: {}

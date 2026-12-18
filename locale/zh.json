@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "直连 CDP 浏览器",
+    "description": "新增 25 个 dsh_chromium_* 工具，并自带浏览器：包内直接附带 ungoogled-chromium 109，机器上无需另行安装。工具会出现在每个 agent 会话中，请先调用 dsh_chromium_status，它也会告诉你最终选用了哪个二进制。默认弹出可见窗口，使用 %LOCALAPPDATA%\\dsh-chromium 下的独立 profile；页面里会画出 agent 光标，让你看得见它在哪里操作，截图时自动隐藏。需要人来处理时（登录、验证码），dsh_chromium_handoff 会暂停 agent、在页面顶部显示提示条，并阻止其它工具直到你完成。查看标签、控制台输出或 Cookie 不会启动浏览器。关闭插件会移除这些工具，并关闭它自己启动的浏览器。"
+  }
+}

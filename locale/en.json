@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Direct CDP browser",
+    "description": "Adds 25 dsh_chromium_* tools plus a browser of its own: the package carries ungoogled-chromium 109, so nothing has to be installed on the machine. The tools appear in every agent session — start with dsh_chromium_status, which also names the binary it chose. It opens a visible window by default with its own profile under %LOCALAPPDATA%\\dsh-chromium, and draws an agent cursor so you can watch where it acts; screenshots hide that cursor. When a person is needed, dsh_chromium_handoff pauses the agent and shows a banner in the page; type /dsh-chromium takeover to take the window back yourself. Reading tabs, console output or cookies never starts it. Turning the plugin off removes the tools and closes the browser it owns."
+  }
+}
