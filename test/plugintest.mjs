@@ -39,6 +39,12 @@ function assert(condition, message) {
 const registry = new Map();
 const disposers = [];
 const commandDefs = [];
+const bridgeRoutes = [];
+const bridgeDisposers = [];
+const connectionService = {
+  admit: () => ({ peer: { id: 'plugintest' } }),
+  requestRejection: () => undefined,
+};
 const ctx = {
   tools: {
     register(definition) {
@@ -64,6 +70,44 @@ const ctx = {
   },
   logger: { info: () => {}, warn: () => {}, error: () => {} },
   on: () => {},
+};
+
+/** A child context enough for the optional settings bridge. */
+function makeBridgeChild(extras) {
+  return {
+    get(name) {
+      if (Object.prototype.hasOwnProperty.call(extras, name)) return extras[name];
+      return ctx.get(name);
+    },
+    effect(execute) {
+      const dispose = execute();
+      if (typeof dispose === 'function') bridgeDisposers.push(dispose);
+      return dispose;
+    },
+    inject(deps, callback) {
+      return ctx.inject(deps, callback);
+    },
+  };
+}
+const fakeWebServer = {
+  register(route) {
+    bridgeRoutes.push(route);
+    return () => {
+      const index = bridgeRoutes.indexOf(route);
+      if (index >= 0) bridgeRoutes.splice(index, 1);
+    };
+  },
+  getOrigin: () => 'http://127.0.0.1:49189',
+};
+/** Cordis calls inject callbacks for available services; the fake does the same. */
+ctx.inject = (deps, callback) => {
+  if (deps.includes('webServer')) {
+    return callback(makeBridgeChild({ webServer: fakeWebServer, connection: connectionService }));
+  }
+  if (deps.includes('connection.authentication')) {
+    return callback(makeBridgeChild({ 'connection.authentication': {}, connection: connectionService }));
+  }
+  return () => {};
 };
 
 /** Invoke the slash command the way the host does. */
@@ -403,6 +447,18 @@ try {
     // It is allowed to be an error, but it must be a *reported* error.
     assert(typeof result.ok === 'boolean', 'no ok field');
     return `ok=${result.ok}`;
+  });
+
+  await step('Agent Chromium settings bridge registers three exact routes', async () => {
+    assert(bridgeRoutes.length === 3, `expected 3 bridge routes, got ${bridgeRoutes.length}`);
+    const paths = bridgeRoutes.map((route) => route.path).sort();
+    assert(
+      paths.every((value) => value.startsWith('/api/dsh-agent-chromium-settings/')),
+      `unexpected route paths: ${paths.join(', ')}`,
+    );
+    const names = paths.map((value) => value.split('/').pop());
+    assert(names.join(',') === 'describe,scan,set-browser', `route names: ${names.join(', ')}`);
+    return names.join(' / ');
   });
 
   await step('apply registers exactly one disposer for the browser process', async () => {

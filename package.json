@@ -1,12 +1,13 @@
 {
   "name": "dsh-agent-chromium",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
-  "description": "Direct-CDP browser automation tools for DSH (dsh_chromium_*). Drives a Chromium-family binary such as Supermium over the DevTools protocol with no vendored runtime and no npm dependencies. Covers navigation, snapshotting with stable element refs, real input events, multi-tab routing, script evaluation, console/network capture, screenshots, genuine download and upload lanes, and cookie control.",
+  "description": "Direct-CDP browser automation tools for DSH (dsh_chromium_*). Drives a Chromium-family binary such as Supermium over the DevTools protocol with no vendored runtime and no npm dependencies. Covers navigation, snapshotting with stable element refs, real input events, multi-tab routing, script evaluation, console/network capture, screenshots, genuine download and upload lanes, and cookie control. Includes an Agent Chromium settings page that scans for local browsers and pins one by path.",
   "type": "module",
   "main": "./lib/index.js",
   "exports": {
     ".": "./lib/index.js",
+    "./client": "./lib/client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./package.json": "./package.json"
@@ -17,11 +18,21 @@
     "locale/*.json",
     "icon.svg",
     "README.md",
+    "LICENSE",
     "chromium/"
   ],
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-settings-general"
+      ]
     }
   },
   "scripts": {
@@ -29,11 +40,13 @@
     "test:capabilities": "node test/selftest.mjs",
     "test:lifecycle": "node test/lifecycle.mjs",
     "test:plugin": "node test/plugintest.mjs",
-    "smoke": "node test/smoke.mjs"
+    "smoke": "node test/smoke.mjs",
+    "pack": "node scripts/pack.mjs",
+    "pack:slim": "node scripts/pack.mjs --slim"
   },
   "dependencies": {},
   "engines": {
     "node": ">=22"
   },
-  "license": "MIT"
+  "license": "BSD-3-Clause"
 }

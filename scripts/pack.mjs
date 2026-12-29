@@ -8,7 +8,8 @@
  *  - The bundle can carry a whole Chromium (250 MB), so entries are streamed
  *    into gzip rather than concatenated in memory.
  *
- *   node scripts/pack.mjs
+ *   node scripts/pack.mjs            # full package (carries chromium/)
+ *   node scripts/pack.mjs --slim     # no bundled browser (~44 KB of code)
  */
 
 import zlib from 'node:zlib';
@@ -27,18 +28,23 @@ const RUNTIME = [
   'cordis.patch.yml',
   'icon.svg',
   'README.md',
+  'LICENSE',
   'lib/cdp.js',
   'lib/browser.js',
   'lib/cursor.js',
   'lib/page.js',
   'lib/net.js',
+  'lib/scan.js',
+  'lib/bridge.js',
+  'lib/client.js',
   'lib/index.js',
   'locale/en.json',
   'locale/zh.json',
 ];
 
 /** Optional sidecar trees that ship as-is when present. */
-const OPTIONAL_DIRS = ['chromium'];
+const SLIM = process.argv.includes('--slim');
+const OPTIONAL_DIRS = SLIM ? [] : ['chromium'];
 
 async function walk(dir, prefix = '') {
   const out = [];
@@ -104,7 +110,7 @@ async function writeChunk(gzip, buffer) {
   await new Promise((resolve) => gzip.once('drain', resolve));
 }
 
-const out = path.join(root, `${pkg.name}-${pkg.version}.tgz`);
+const out = path.join(root, `${pkg.name}-${pkg.version}${SLIM ? '-slim' : ''}.tgz`);
 const gzip = zlib.createGzip({ level: 9 });
 const sink = fs.createWriteStream(out);
 const finished = new Promise((resolve, reject) => {

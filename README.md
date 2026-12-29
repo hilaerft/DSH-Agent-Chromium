@@ -79,6 +79,23 @@ tabs  download  upload  cookies
 把 `ref: 12` 传给 `click` / `fill` / `read` / `check` / `select` / `hover` /
 `scroll` 即可。
 
+## 设置页：Agent Chromium
+
+打开 DSH 的**设置**，左侧导航会多出一个 **Agent Chromium** 页面。它用来挑选这个插件
+驱动的浏览器，不需要改配置文件：
+
+- **当前使用的浏览器**：显示解析出的路径、来源（`config` / `bundled` / `system` /
+  `missing`）、浏览器是否正在运行，以及这个插件是否携带了内置 Chromium。
+- **检查本机浏览器**：扫描常见安装位置（各盘 `Program Files`、`%LOCALAPPDATA%`、已知
+  安装布局）、Windows 注册表的 App Paths，以及插件自带或当前配置的浏览器，列出名称、
+  版本和路径；每一条都能一键选用。
+- **手动指定浏览器**：填一个 Chromium 系浏览器的 `.exe` 完整路径并保存；点“恢复自动
+  选择”会清空 `chromePath`，回到自动解析。
+
+检查只读文件，不会启动浏览器。保存会通过 `configEditor` 写入插件行配置并触发插件重
+载，浏览器会在下次使用时按新路径启动。页面由插件的客户端部分提供（`dsh.client` 与
+`./client` 导出），宿主侧扫描和配置保存在 `lib/scan.js`、`lib/bridge.js`。
+
 ## 安装
 
 用 `plugin_manager` 的 `install_bundle` 安装。**不要**手写 profile 里的
@@ -89,9 +106,10 @@ tabs  download  upload  cookies
 打成 tarball 再装，落地后是一个真实的目录副本：
 
 ```
-node scripts/pack.mjs                    # 产出 dsh-agent-chromium-<version>.tgz
+node scripts/pack.mjs                    # 完整版：dsh-agent-chromium-<version>.tgz（含浏览器）
+node scripts/pack.mjs --slim             # 精简版：dsh-agent-chromium-<version>-slim.tgz（不含浏览器）
 plugin_manager install_bundle
-  target: file:D:/Backup/Src/C++/AgentChromium/dsh-chromium/dsh-agent-chromium-0.6.0.tgz
+  target: file:D:/Backup/Src/C++/AgentChromium/dsh-chromium/dsh-agent-chromium-0.7.0.tgz
 ```
 
 安装后的副本位于 `~/.dsh/profiles/desktop/node_modules/dsh-agent-chromium`，它是副本而
@@ -118,7 +136,9 @@ plugin_manager install_bundle
 ```
 node test/selftest.mjs        # 32 项能力检查，跑本地 fixture（加 --headed 走有头）
 node test/lifecycle.mjs       # 9 项：上面那七个缺陷
-node test/plugintest.mjs      # 18 项：能否作为插件注册、能否驱动每个工具
+node test/plugintest.mjs      # 19 项：能否作为插件注册、能否驱动每个工具
+node test/settings-probe.mjs  # 7 项：设置页桥接（describe / scan / set-browser）与请求守卫
+node test/client-probe.mjs    # 4 项：设置页客户端模块的注册契约
 node test/real-download.mjs   # 需要 GitHub：302 → 附件下载，以及 fetch 通道的边界
 node test/bundled-probe.mjs DIR   # 端到端解析并驱动内置 Chromium
 node test/chromium-probe.mjs EXE  # 测试任意二进制，含无头开关的行为
@@ -134,6 +154,11 @@ python test/validate-bundle.py <dir>   # 校验清单、locale、图标、patch
 包里自带一份 Chromium：`chromium/chrome.exe` 是 ungoogled-chromium
 **109.0.5414.120**（x64，兼容 Win7），249.5 MB 文件，打 tar 后约 113 MB。目标机
 器上什么都不用装。
+
+同一版本另有一个**精简版** `dsh-agent-chromium-<version>-slim.tgz`，只含插件代码，
+不含 `chromium/`（几十 KB）。用精简版时，插件会走下面第 3 条的系统扫描，或在**设置 →
+Agent Chromium** 里检查本机浏览器并手动指定 `.exe`。两个版本的插件代码完全相同，只
+是资源里有没有那份浏览器。
 
 选用哪个二进制，按顺序：
 
@@ -223,3 +248,9 @@ Windows 没有 Chrome profile 的 singleton 文件，所以上一次运行遗留
 （`target: dsh-agent-chromium`、`enabled: false`）。停用只关不卸，重新启用时无需下载。
 
 上一套工具集 `dsh-browser-cdp` 是另一个独立的 bundle，不受本插件影响。
+
+## 许可证
+
+本项目采用 BSD 3-Clause 许可证，全文见 [LICENSE](LICENSE)。包内附带的
+ungoogled-chromium 109 使用其各自的上游许可证（Chromium 为 BSD 3-Clause，并带有
+若干第三方组件许可条款）。
