@@ -96,6 +96,16 @@ tabs  download  upload  cookies
 载，浏览器会在下次使用时按新路径启动。页面由插件的客户端部分提供（`dsh.client` 与
 `./client` 导出），宿主侧扫描和配置保存在 `lib/scan.js`、`lib/bridge.js`。
 
+## 2027 跨年特别版
+
+0.8.0 是「2027 跨年特别版」：
+
+- 设置页顶部始终显示跨年主题，按本机时间倒计时到 2027-01-01 00:00；跨过零点后显示
+  “2027 已到 · 新年快乐”。主题在这个版本里常驻，不按日期隐藏，也没有开关。
+- 页面和浏览器里各藏了一个 2027 小彩蛋；触发方式不写在 README 里，留给你自己找。
+- 主题只作用于插件的客户端页面与图标，不改变 25 个工具、配置键或桥接接口；所有动效
+  都遵守 `prefers-reduced-motion`，且页面不加载任何外部资源。
+
 ## 安装
 
 用 `plugin_manager` 的 `install_bundle` 安装。**不要**手写 profile 里的
@@ -109,7 +119,7 @@ tabs  download  upload  cookies
 node scripts/pack.mjs                    # 完整版：dsh-agent-chromium-<version>.tgz（含浏览器）
 node scripts/pack.mjs --slim             # 精简版：dsh-agent-chromium-<version>-slim.tgz（不含浏览器）
 plugin_manager install_bundle
-  target: file:D:/Backup/Src/C++/AgentChromium/dsh-chromium/dsh-agent-chromium-0.7.0.tgz
+  target: file:D:/Backup/Src/C++/AgentChromium/dsh-chromium/dsh-agent-chromium-0.8.0.tgz
 ```
 
 安装后的副本位于 `~/.dsh/profiles/desktop/node_modules/dsh-agent-chromium`，它是副本而
@@ -136,9 +146,10 @@ plugin_manager install_bundle
 ```
 node test/selftest.mjs        # 32 项能力检查，跑本地 fixture（加 --headed 走有头）
 node test/lifecycle.mjs       # 9 项：上面那七个缺陷
-node test/plugintest.mjs      # 19 项：能否作为插件注册、能否驱动每个工具
+node test/plugintest.mjs      # 20 项：能否作为插件注册、能否驱动每个工具
 node test/settings-probe.mjs  # 7 项：设置页桥接（describe / scan / set-browser）与请求守卫
-node test/client-probe.mjs    # 4 项：设置页客户端模块的注册契约
+node test/client-probe.mjs    # 7 项：设置页客户端模块、跨年主题与页面彩蛋
+node test/newyear-probe.mjs   # 5 项：2027 彩蛋页自包含性与隐藏展示（真实浏览器，有头）
 node test/real-download.mjs   # 需要 GitHub：302 → 附件下载，以及 fetch 通道的边界
 node test/bundled-probe.mjs DIR   # 端到端解析并驱动内置 Chromium
 node test/chromium-probe.mjs EXE  # 测试任意二进制，含无头开关的行为

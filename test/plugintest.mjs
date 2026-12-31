@@ -386,6 +386,37 @@ try {
     return 'status / browser / tabs / unknown / bare all handled';
   });
 
+  await step('/dsh-chromium newyear is hidden from help and opens a window only headed', async () => {
+    const help = await cmd('help');
+    assert(help.kind === 'success', `help returned ${help.kind}: ${help.text}`);
+    assert(!/newyear/i.test(help.text), 'help reveals the hidden newyear command');
+
+    const before = await call('dsh_chromium_tabs', { op: 'list' });
+    const beforeActive = before.tabs.find((tab) => tab.active)?.targetId;
+    const result = await cmd('newyear');
+    assert(result.kind === 'success', `newyear returned ${result.kind}: ${result.text}`);
+
+    if (process.argv.includes('--headless')) {
+      assert(/headless/i.test(result.text), `headless message missing: ${result.text}`);
+      return 'hidden from help; headless message returned';
+    }
+
+    let added = null;
+    let after = null;
+    const deadline = Date.now() + 5000;
+    while (Date.now() < deadline && !added) {
+      after = await call('dsh_chromium_tabs', { op: 'list' });
+      added = after.tabs.find((tab) => !before.tabs.some((old) => old.targetId === tab.targetId));
+      if (!added) await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    assert(added, 'the New Year window did not show up in the tab list');
+    const afterActive = after.tabs.find((tab) => tab.active)?.targetId;
+    assert(afterActive === beforeActive, `active tab changed from ${beforeActive} to ${afterActive}`);
+    const closed = await call('dsh_chromium_tabs', { op: 'close', target: added.targetId });
+    assert(closed.ok, 'could not close the New Year window');
+    return `hidden from help; new target ${added.targetId.slice(0, 8)} opened, active tab unchanged`;
+  });
+
   await step('the takeover command works while every tool is blocked', async () => {
     if (process.argv.includes('--headless')) return 'skipped in headless (no window to hand over)';
     const handoff = await call('dsh_chromium_handoff', { op: 'handoff', note: 'human at the keyboard' });

@@ -36,6 +36,7 @@ const RUNTIME = [
   'lib/net.js',
   'lib/scan.js',
   'lib/bridge.js',
+  'lib/newyear.js',
   'lib/client.js',
   'lib/index.js',
   'locale/en.json',

@@ -1,8 +1,8 @@
 {
   "name": "dsh-agent-chromium",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
-  "description": "Direct-CDP browser automation tools for DSH (dsh_chromium_*). Drives a Chromium-family binary such as Supermium over the DevTools protocol with no vendored runtime and no npm dependencies. Covers navigation, snapshotting with stable element refs, real input events, multi-tab routing, script evaluation, console/network capture, screenshots, genuine download and upload lanes, and cookie control. Includes an Agent Chromium settings page that scans for local browsers and pins one by path.",
+  "description": "Direct-CDP browser automation tools for DSH (dsh_chromium_*). Drives a Chromium-family binary such as Supermium over the DevTools protocol with no vendored runtime and no npm dependencies. Covers navigation, snapshotting with stable element refs, real input events, multi-tab routing, script evaluation, console/network capture, screenshots, genuine download and upload lanes, and cookie control. Includes an Agent Chromium settings page that scans for local browsers and pins one by path. The 0.8.0 edition is a 2027 New Year special with a festive settings theme and hidden Easter eggs.",
   "type": "module",
   "main": "./lib/index.js",
   "exports": {
